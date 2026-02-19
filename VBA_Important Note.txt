@@ -1,0 +1,733 @@
+VBA Sub Procedures with Parameters and Returning Values
+=======================================================
+
+1. Accepting Parameters in a Sub Procedure
+------------------------------------------
+
+In VBA, a Sub procedure can accept parameters just like a Python function:
+
+Example:
+
+Sub Greet(name As String)
+    MsgBox "Hello, " & name
+End Sub
+
+Call it like:
+
+Sub TestGreet()
+    Greet "Mahendra"
+End Sub
+
+Notes:
+- Parameters are declared with their type (String, Integer, etc.).
+- By default, parameters are passed ByRef, which means the Sub can modify their values.
+
+
+2. Returning Values from a Sub Procedure
+----------------------------------------
+
+Unlike Python functions, VBA Sub procedures **cannot directly return a value**. 
+However, you can return values by passing parameters **ByRef**.
+
+Example:
+
+Sub UpdateValues(ByRef a As Integer, ByRef b As Integer)
+    a = a + 10
+    b = b * 2
+End Sub
+
+Usage:
+
+Sub TestUpdate()
+    Dim x As Integer, y As Integer
+    x = 5
+    y = 3
+    
+    UpdateValues x, y
+    
+    ' Now x = 15, y = 6
+    MsgBox "x = " & x & ", y = " & y
+End Sub
+
+Notes:
+- `ByRef` allows the Sub to modify the actual variable passed.
+- `ByVal` passes a copy, so changes inside the Sub do not affect the original variable.
+
+
+3. Multiple Parameters
+----------------------
+
+If a Sub has multiple ByRef parameters, **all the ByRef parameters can be modified** and the changes will reflect in the calling code.
+
+Example:
+
+Sub ModifyMultiple(ByRef a As Integer, ByRef b As Integer, ByRef c As Integer)
+    a = a + 1
+    b = b + 2
+    c = c + 3
+End Sub
+
+Usage:
+
+Sub TestMultiple()
+    Dim x As Integer, y As Integer, z As Integer
+    x = 1: y = 2: z = 3
+    
+    ModifyMultiple x, y, z
+    
+    ' Now x = 2, y = 4, z = 6
+    MsgBox x & ", " & y & ", " & z
+End Sub
+
+Notes:
+- All ByRef variables are updated.
+- There is no "return" like Python; values are returned through the variables themselves.
+
+
+4. Key Points
+-------------
+
+- Sub procedures cannot use `Return` to give a value; Functions are used for that.
+- Use `ByRef` to modify caller variables.
+- Use `ByVal` to protect variables from being changed.
+- Multiple variables can be returned using multiple `ByRef` parameters.
+
+
+
+
+VBA Sub Procedure Example with ByRef and ByVal
+==============================================
+
+Explanation:
+------------
+- ByRef: The original variable can be modified inside the Sub.
+- ByVal: Only a copy is passed; changes inside the Sub do NOT affect the original variable.
+
+
+Example:
+
+Sub UpdateValues(ByRef x As Integer, ByVal y As Integer)
+    ' Modify x (ByRef) - will affect the original variable
+    x = x + 10
+    
+    ' Modify y (ByVal) - will NOT affect the original variable
+    y = y + 5
+    
+    MsgBox "Inside Sub -> x = " & x & ", y = " & y
+End Sub
+
+Usage:
+
+Sub TestUpdateValues()
+    Dim a As Integer, b As Integer
+    a = 5
+    b = 3
+    
+    UpdateValues a, b
+    
+    MsgBox "After Sub -> a = " & a   ' a is updated: 15 (ByRef)
+    MsgBox "After Sub -> b = " & b   ' b is unchanged: 3 (ByVal)
+End Sub
+
+Key Points:
+------------
+1. `x` is passed ByRef → changes inside the Sub reflect outside.
+2. `y` is passed ByVal → changes inside the Sub do NOT affect the original variable.
+3. Sub procedures cannot return values directly; use ByRef parameters to "return" values.
+
+
+VBA Error Handling: Complete Guide
+==================================
+
+1. Introduction
+---------------
+Runtime errors in VBA can occur due to invalid operations, missing files, invalid data types, etc.  
+VBA provides error-handling statements to manage these errors and prevent crashes.
+
+Key tools:
+- On Error statements
+- Err object
+- Resume statements
+
+
+2. On Error GoTo
+----------------
+Redirects execution to a labeled line when an error occurs.  
+This is the most common structured error handling method.
+
+Syntax:
+On Error GoTo LabelName
+
+Example:
+
+Sub DivideNumbers()
+    Dim x As Double, y As Double, result As Double
+    x = 10
+    y = 0
+    
+    On Error GoTo ErrorHandler
+    
+    result = x / y   ' Causes divide by zero error
+    MsgBox "Result: " & result
+    Exit Sub         ' Skip error handler if no error occurs
+    
+ErrorHandler:
+    MsgBox "Error #" & Err.Number & ": " & Err.Description
+End Sub
+
+Notes:
+- Always use Exit Sub (or Exit Function) before the error handler to prevent accidental execution.
+- Use `Err.Number` and `Err.Description` to get details about the error.
+
+
+3. On Error Resume Next
+-----------------------
+Ignores the error and continues with the next statement. Useful for expected minor errors.
+
+Example:
+
+Sub OpenFile()
+    Dim wb As Workbook
+    
+    On Error Resume Next
+    
+    Set wb = Workbooks.Open("C:\NonExistentFile.xlsx")
+    
+    If wb Is Nothing Then
+        MsgBox "File not found, continuing..."
+    Else
+        MsgBox "File opened successfully!"
+    End If
+End Sub
+
+Notes:
+- Errors are ignored, so you must manually check results.
+- Overuse can hide bugs; use cautiously.
+
+
+4. Resume Statements
+-------------------
+The `Resume` statement is used inside an error handler to resume execution:
+
+a) Resume (re-executes the line that caused the error)  
+
+Example:
+
+Sub DivideWithResume()
+    Dim x As Double, y As Double, result As Double
+    x = 10
+    y = 0
+    
+    On Error GoTo ErrorHandler
+    
+DivideLine:
+    result = x / y
+    MsgBox result
+    Exit Sub
+    
+ErrorHandler:
+    MsgBox "Error #" & Err.Number & " - " & Err.Description
+    y = 2        ' Fix the error
+    Resume DivideLine   ' Retry the line that caused error
+End Sub
+
+b) Resume Next (resumes with the line **after** the error line)  
+
+Example:
+
+Sub ResumeNextExample()
+    On Error GoTo ErrorHandler
+    Dim x As Integer, y As Integer, result As Integer
+    x = 10
+    y = 0
+    
+    result = x / y   ' Error occurs
+    MsgBox "This line will be skipped if error occurs"
+    Exit Sub
+    
+ErrorHandler:
+    MsgBox "Error #" & Err.Number
+    Resume Next
+End Sub
+
+
+5. On Error GoTo 0
+------------------
+Turns off any enabled error handler in the current procedure.
+
+Example:
+
+Sub ExampleGoTo0()
+    On Error Resume Next
+    ' Code that may cause error
+    On Error GoTo 0
+    ' Error handling is now disabled
+End Sub
+
+
+6. Err.Clear
+------------
+Clears the error information stored in the Err object.
+
+Example:
+
+Sub ClearErrExample()
+    On Error Resume Next
+    Dim x As Integer
+    x = 1 / 0     ' Causes error
+    MsgBox Err.Number    ' Shows error number
+    Err.Clear
+    MsgBox Err.Number    ' Now 0
+End Sub
+
+
+7. Best Practices
+-----------------
+- Prefer `On Error GoTo` for structured error handling.
+- Use `On Error Resume Next` only for expected, non-critical errors.
+- Always check the Err object if ignoring errors.
+- Reset error handling with `On Error GoTo 0` when needed.
+- Use `Resume` to retry an operation after fixing the issue.
+
+
+8. Summary Table
+----------------
+| Statement              | Purpose                                         |
+|------------------------|------------------------------------------------|
+| On Error GoTo Label     | Jump to a label on error                        |
+| On Error Resume Next    | Ignore error and continue                        |
+| Resume                  | Retry the line that caused the error            |
+| Resume Next             | Continue with the next line after the error    |
+| On Error GoTo 0         | Turn off current error handler                  |
+| Err.Clear               | Clear error information in Err object           |
+
+
+
+Working with Hyperlinks and InStr in VBA
+========================================
+
+Problem:
+--------
+When looping through sheets in VBA and creating hyperlinks to them, sheet names with spaces (e.g., "Sales Data") require quotes in the hyperlink reference. Otherwise, Excel throws an error.
+
+Solution 1: Always Add Quotes
+-----------------------------
+Instead of checking, simply wrap every sheet name with single quotes. Excel ignores quotes if the sheet name doesn’t contain spaces.
+
+Example:
+--------
+Sub CreateHyperlinksToSheets()
+    Dim ws As Worksheet
+    Dim i As Long
+    Dim linkCell As Range
+
+    ' Starting cell for hyperlinks
+    Set linkCell = ThisWorkbook.Sheets(1).Range("A1")
+    
+    For Each ws In ThisWorkbook.Sheets
+        ' Skip the sheet where you are writing hyperlinks
+        If ws.Name <> linkCell.Parent.Name Then
+            ' Always wrap the sheet name in quotes
+            ThisWorkbook.Sheets(1).Hyperlinks.Add _
+                Anchor:=linkCell.Offset(i, 0), _
+                Address:="", _
+                SubAddress:="'" & ws.Name & "'!A1", _
+                TextToDisplay:=ws.Name
+            i = i + 1
+        End If
+    Next ws
+End Sub
+
+Key Point:
+----------
+- "' " & ws.Name & " '!A1" → Always works.
+- Quotes are required if sheet name contains spaces, but harmless if not.
+
+Solution 2: Check for Spaces with InStr
+---------------------------------------
+If you want to be precise, you can use InStr to detect spaces in the sheet name.
+
+InStr Syntax:
+-------------
+InStr([start], string1, string2, [compare])
+
+- start (optional): Position to start searching. Default = 1.
+- string1: The string to search in.
+- string2: The substring to find (target).
+- compare (optional): Comparison type (binary/text).
+
+Return Value:
+-------------
+- Returns position of substring if found.
+- Returns 0 if not found.
+
+Examples:
+---------
+Debug.Print InStr(1, "Hello World", "o")   ' Returns 5
+Debug.Print InStr(1, "Sales Data", " ")    ' Returns 6 (space at position 6)
+Debug.Print InStr(1, "Summary", " ")       ' Returns 0 (no space found)
+Debug.Print InStr(1, "CustomerReport2025", "Report")   ' Returns 9
+Debug.Print InStr(1, "CustomerReport2025", "2025")     ' Returns 15
+Debug.Print InStr(1, "CustomerReport2025", "X")        ' Returns 0 (not found)
+
+Using InStr with Sheets:
+------------------------
+Dim subAddr As String
+If InStr(1, ws.Name, " ") > 0 Then
+    subAddr = "'" & ws.Name & "'!A1"   ' Add quotes if space exists
+Else
+    subAddr = ws.Name & "!A1"          ' No quotes needed
+End If
+
+Summary:
+--------
+- Solution 1: Always quote sheet names → simpler, works in all cases.
+- Solution 2: Use InStr to check for spaces and only quote when needed.
+
+
+Excel VBA: Key Differences Among ActiveSheet, ActiveWorkbook, ThisWorkbook, and ThisWorksheet
+
+1. ActiveSheet
+
+---
+
+* What it is: The sheet that is currently visible and selected in Excel.
+* Type: Worksheet object (can also be a Chart sheet).
+* Dynamic: Changes if the user switches sheets.
+* Example:
+  ActiveSheet.Range("A1").Value = "Hello"
+* Key point: If the user changes the sheet, ActiveSheet points to the new sheet.
+
+2. ActiveWorkbook
+
+---
+
+* What it is: The workbook that is currently active (focused) in Excel.
+* Type: Workbook object.
+* Dynamic: Changes if the user switches to another workbook.
+* Example:
+  ActiveWorkbook.Sheets(1).Range("A1").Value = "Hi"
+* Key point: The workbook may not be the one containing your macro!
+
+3. ThisWorkbook
+
+---
+
+* What it is: The workbook that contains the VBA code being executed.
+* Type: Workbook object.
+* Dynamic: Always points to the workbook with your macro.
+* Example:
+  ThisWorkbook.Sheets("Sheet1").Range("A1").Value = "Hello"
+* Key point: Use ThisWorkbook when you want your macro to always work on its own workbook.
+
+4. ThisWorksheet
+
+---
+
+* Important: There is no built-in object called ThisWorksheet in VBA.
+* To refer to a specific sheet inside your workbook, use Sheets("SheetName") or a worksheet variable:
+  Dim ws As Worksheet
+  Set ws = ThisWorkbook.Sheets("Sheet1")
+  ws.Range("A1").Value = "Hello"
+* Key point: Some people confuse ThisWorksheet with ActiveSheet or worksheet variables.
+
+## Summary Table
+
+| Object         | Refers To                       | Dynamic? | Typical Use Case                      |
+| -------------- | ------------------------------- | -------- | ------------------------------------- |
+| ActiveSheet    | The sheet currently selected    | Yes      | Temporary operations on visible sheet |
+| ActiveWorkbook | The workbook currently selected | Yes      | Operations on active workbook         |
+| ThisWorkbook   | Workbook containing the code    | No       | Robust macros, always safe reference  |
+| ThisWorksheet  | ❌ Not valid object              | –        | Use Sheets("SheetName") instead       |
+
+Tip:
+
+* Use ThisWorkbook + explicit sheet reference for robust macros.
+* Avoid relying on ActiveSheet unless you explicitly want the macro to act on whichever sheet the user has selected.
+
+
+PIVOT and UNPIVOT in SQL and pandas
+===================================
+
+1) PIVOT
+---------
+Definition:
+- Pivoting means transforming rows into columns (reshaping data to a wide format).
+- It is typically used to summarize or cross-tabulate data.
+
+In SQL:
+--------
+Suppose you have sales data:
+
+customer | product | amount
+---------|---------|-------
+A        | Apple   | 50
+A        | Banana  | 30
+B        | Apple   | 20
+B        | Banana  | 10
+
+Pivoting by product gives:
+
+customer | Apple | Banana
+---------|-------|-------
+A        | 50    | 30
+B        | 20    | 10
+
+SQL Example:
+    SELECT customer, 
+           SUM(CASE WHEN product = 'Apple' THEN amount ELSE 0 END) AS Apple,
+           SUM(CASE WHEN product = 'Banana' THEN amount ELSE 0 END) AS Banana
+    FROM sales
+    GROUP BY customer;
+
+In pandas:
+-----------
+df.pivot(index='customer', columns='product', values='amount')
+
+Output:
+product   Apple  Banana
+customer
+A           50      30
+B           20      10
+
+
+2) UNPIVOT
+-----------
+Definition:
+- Unpivoting means transforming columns into rows (reshaping data to a long format).
+- It is useful to normalize wide tables for analysis.
+
+In SQL:
+--------
+Using the pivoted table:
+
+customer | Apple | Banana
+---------|-------|-------
+A        | 50    | 30
+B        | 20    | 10
+
+Unpivot to:
+
+customer | product | amount
+---------|---------|-------
+A        | Apple   | 50
+A        | Banana  | 30
+B        | Apple   | 20
+B        | Banana  | 10
+
+SQL Example (in T-SQL):
+    SELECT customer, product, amount
+    FROM sales_unpivot
+    UNPIVOT (
+        amount FOR product IN ([Apple], [Banana])
+    ) AS unpvt;
+
+In pandas:
+-----------
+df.melt(id_vars=['customer'], var_name='product', value_name='amount')
+
+Output:
+  customer product  amount
+0        A   Apple      50
+1        B   Apple      20
+2        A  Banana      30
+3        B  Banana      10
+
+
+-----------------------------------------------------------
+Summary:
+--------
+- PIVOT: Rows → Columns (wide format).
+- UNPIVOT: Columns → Rows (long format).
+- SQL uses CASE or PIVOT/UNPIVOT operators depending on the database system.
+- pandas uses pivot()/pivot_table() for pivot, and melt() for unpivot.
+
+
+UNPIVOT in SQL and pandas
+=========================
+
+1) What is UNPIVOT?
+--------------------
+- UNPIVOT is the process of converting **columns into rows**.
+- It is the reverse of PIVOT.
+- Often used when data is stored in a "wide" format but we want a "long" or normalized format.
+- Makes analysis, aggregations, and joins easier.
+
+----------------------------------------------------------
+2) Why is UNPIVOT needed?
+--------------------------
+Example problem:
+You receive a table like this:
+
+customer | Jan_sales | Feb_sales | Mar_sales
+---------|-----------|-----------|----------
+A        |    100    |    120    |    90
+B        |    200    |    180    |    160
+
+This format is **wide** — months are spread across columns.
+
+But for analysis, you may want:
+
+customer | month | sales
+---------|-------|------
+A        | Jan   | 100
+A        | Feb   | 120
+A        | Mar   | 90
+B        | Jan   | 200
+B        | Feb   | 180
+B        | Mar   | 160
+
+This is **long format**, achieved using UNPIVOT.
+
+----------------------------------------------------------
+3) UNPIVOT in SQL
+-------------------
+Most SQL engines don’t have a direct UNPIVOT keyword, but there are ways:
+
+a) Using `UNPIVOT` operator (SQL Server, Oracle):
+    SELECT customer, month, sales
+    FROM sales
+    UNPIVOT (
+        sales FOR month IN (Jan_sales, Feb_sales, Mar_sales)
+    ) AS unpvt;
+
+b) Using `UNION ALL` (works in all SQL engines):
+    SELECT customer, 'Jan' AS month, Jan_sales AS sales FROM sales
+    UNION ALL
+    SELECT customer, 'Feb', Feb_sales FROM sales
+    UNION ALL
+    SELECT customer, 'Mar', Mar_sales FROM sales;
+
+----------------------------------------------------------
+4) UNPIVOT in pandas
+----------------------
+pandas has the function `melt()` for unpivoting.
+
+Example:
+    df = pd.DataFrame({
+        'customer': ['A', 'B'],
+        'Jan_sales': [100, 200],
+        'Feb_sales': [120, 180],
+        'Mar_sales': [90, 160]
+    })
+
+    df_long = df.melt(
+        id_vars=['customer'],             # columns to keep fixed
+        var_name='month',                 # name for former column headers
+        value_name='sales'                # name for values
+    )
+
+Output:
+  customer     month  sales
+0        A  Jan_sales    100
+1        B  Jan_sales    200
+2        A  Feb_sales    120
+3        B  Feb_sales    180
+4        A  Mar_sales     90
+5        B  Mar_sales    160
+
+(You can then clean up "month" column if needed, e.g., remove "_sales".)
+
+----------------------------------------------------------
+5) Key Differences: Pivot vs Unpivot
+--------------------------------------
+- Pivot: Rows → Columns (wide).
+- Unpivot: Columns → Rows (long).
+- Pivot is aggregation, Unpivot is restructuring.
+- Unpivot is commonly needed in reporting and when exporting data for BI tools.
+
+----------------------------------------------------------
+Summary
+--------
+- UNPIVOT is essential for normalizing wide tables.
+- SQL: Use `UNPIVOT` (if supported) or `UNION ALL`.
+- pandas: Use `melt()` with `id_vars`, `var_name`, and `value_name`.
+- Think of UNPIVOT as "gathering" multiple columns into 2 columns:
+  (a) Column name (becomes a categorical variable)
+  (b) Column value
+
+
+Understanding pandas.melt()
+===========================
+
+Definition:
+-----------
+pandas.melt() is used to **unpivot** a DataFrame — converting it from wide format to long format.  
+It gathers multiple columns into two: one for column names and one for values.
+
+------------------------------------------------------------
+Example Table (Wide Format)
+------------------------------------------------------------
+Suppose you have student exam scores across subjects:
+
+   student   class   Math   Science   English
+   -------   -----   ----   -------   -------
+   Alice     10A     85     90        78
+   Bob       10A     70     88        82
+   Charlie   10B     95     92        85
+
+Here:
+- `student` and `class` are identifier columns (we don’t want to melt them).
+- `Math`, `Science`, `English` are measurement columns (we want to melt them).
+
+------------------------------------------------------------
+Melt in Action
+------------------------------------------------------------
+Code:
+    df.melt(
+        id_vars=['student', 'class'],   # columns to keep fixed
+        var_name='subject',             # new column for former column names
+        value_name='score'              # new column for values
+    )
+
+Output (Long Format):
+   student   class   subject   score
+   -------   -----   -------   -----
+   Alice     10A     Math      85
+   Bob       10A     Math      70
+   Charlie   10B     Math      95
+   Alice     10A     Science   90
+   Bob       10A     Science   88
+   Charlie   10B     Science   92
+   Alice     10A     English   78
+   Bob       10A     English   82
+   Charlie   10B     English   85
+
+------------------------------------------------------------
+Key Parameters of melt():
+-------------------------
+- id_vars: Columns to keep fixed (identifiers, like student, class).
+- value_vars: Columns to unpivot (if not specified, all remaining columns are melted).
+- var_name: Name of the new column that will hold old column names.
+- value_name: Name of the new column that will hold the values.
+
+------------------------------------------------------------
+Variants:
+---------
+1) If you don’t pass `value_vars`, it melts all non-id columns.
+   df.melt(id_vars=['student'])
+
+2) If you want only specific subjects:
+   df.melt(id_vars=['student','class'], value_vars=['Math','Science'])
+
+3) Without specifying var_name and value_name:
+   df.melt(id_vars=['student','class'])
+   → Default column names will be `variable` and `value`.
+
+------------------------------------------------------------
+Summary:
+--------
+- Wide → Long transformation.
+- Good for tidy data, where each row = 1 observation, each column = 1 variable.
+- Very useful before applying groupby, aggregation, or feeding into ML models.
+
+
+
+------------------------ 1179. Reformat Department Table
+
+
+
+
+
+
+
